@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>DNA 健康檢測品牌比較儀表板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', '微軟正黑體', 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f7fb 0%, #e6f2f9 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dashboard-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 3rem 3rem 2.5rem 2.5rem;
+            padding: 2rem 2rem 2.5rem;
+            box-shadow: 0 25px 45px rgba(0,20,40,0.15);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.4rem;
+            font-weight: 600;
+            color: #0b3b5c;
+            margin-bottom: 0.3rem;
+            letter-spacing: 0.1rem;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        h1 span {
+            background: #0b3b5c;
+            color: white;
+            font-size: 1.1rem;
+            padding: 0.2rem 1.2rem;
+            border-radius: 3rem;
+            letter-spacing: 0;
+            margin-left: 0.5rem;
+        }
+        .subtitle {
+            text-align: center;
+            color: #2b5f7a;
+            margin-bottom: 2.8rem;
+            font-size: 1.1rem;
+            border-bottom: 2px dashed #b8d5ea;
+            padding-bottom: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .subtitle i {
+            font-style: normal;
+            font-size: 1.3rem;
+        }
+
+        /* 品牌卡片網格 */
+        .brand-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1.3rem;
+            margin-bottom: 2.2rem;
+            justify-content: center;
+        }
+
+        .brand-card {
+            background: white;
+            border-radius: 2rem 2rem 1.8rem 1.8rem;
+            padding: 1.5rem 0.5rem 1.2rem;
+            text-align: center;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.06);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(135deg, #c2e0f5, #a4cde0) border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .brand-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 22px 28px rgba(23, 55, 83, 0.18);
+            border-color: #2c7aa0;
+            background: #f6fcff;
+        }
+        .brand-card:active {
+            transform: scale(0.97);
+        }
+
+        .brand-emoji {
+            font-size: 3.5rem;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.1));
+            background: #edf5fa;
+            border-radius: 50%;
+            width: 85px;
+            height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.3rem;
+        }
+
+        .brand-name {
+            font-weight: 700;
+            font-size: 1.15rem;
+            color: #0a3142;
+            line-height: 1.3;
+            margin: 0.2rem 0;
+        }
+        .brand-location {
+            font-size: 0.8rem;
+            background: #e2eff8;
+            padding: 0.2rem 0.9rem;
+            border-radius: 20px;
+            color: #1d4c64;
+            font-weight: 500;
+        }
+
+        .click-hint {
+            font-size: 0.7rem;
+            color: #7a8e9e;
+            margin-top: 0.3rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* 篩選按鈕 */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-chip {
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(5px);
+            border: 1px solid #b7d3e8;
+            padding: 0.35rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.85rem;
+            color: #13445c;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .filter-chip.active {
+            background: #0b3b5c;
+            color: white;
+            border-color: #0b3b5c;
+        }
+
+        /* 模態視窗 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 30, 45, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            max-width: 650px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            border-radius: 2.2rem;
+            padding: 1.8rem 1.8rem 2rem;
+            box-shadow: 0 35px 50px rgba(0,0,0,0.3);
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.8);
+            background: linear-gradient(white, #f9fdff);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.4rem;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            color: #345d77;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .close-modal:hover {
+            background: #e1eff7;
+            color: #0a1e2b;
+        }
+
+        .modal-header {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0b3b5c;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-bottom: 2px solid #d4e7f5;
+            padding-bottom: 0.7rem;
+        }
+        .detail-section {
+            margin: 1.2rem 0;
+        }
+        .detail-section h3 {
+            font-size: 1.15rem;
+            color: #1b4b64;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: #e7f2fa;
+            padding: 0.4rem 0.9rem;
+            border-radius: 1rem;
+            width: fit-content;
+        }
+        .detail-section p, .detail-section li {
+            margin: 0.3rem 0 0.2rem 0.8rem;
+            color: #1e4053;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .price-tag {
+            font-weight: 700;
+            color: #00695c;
+            background: #e0f2ee;
+            display: inline-block;
+            padding: 0.1rem 0.8rem;
+            border-radius: 20px;
+            margin: 0.2rem 0.3rem;
+        }
+        .step-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .step-list li {
+            margin: 0.5rem 0;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .step-list li::before {
+            content: "➤";
+            position: absolute;
+            left: 0;
+            color: #1e6b8a;
+        }
+        .contact-link {
+            color: #0b5b7e;
+            text-decoration: none;
+            border-bottom: 1px dashed #0b5b7e;
+            margin: 0 0.2rem;
+        }
+        .contact-link:hover {
+            color: #1c8cb0;
+        }
+        hr {
+            border: 0.5px solid #cce0ee;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 1rem; }
+            .dashboard-container { padding: 1.5rem 1rem; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <h1>
+        🧬 DNA 健康檢測比較
+        <span>儀表板</span>
+    </h1>
+    <div class="subtitle">
+        <i>🔍</i> 點選品牌圖示查看詳細資訊（電話、電郵、準確率、流程、隱私） <i>📋</i>
+    </div>
+
+    <!-- 篩選器 -->
+    <div class="filter-bar">
+        <div class="filter-chip active" data-filter="all">🌐 全部品牌</div>
+        <div class="filter-chip" data-filter="hk">🇭🇰 香港可寄送</div>
+        <div class="filter-chip" data-filter="clinic">🏥 需親身到診</div>
+    </div>
+
+    <!-- 品牌卡片區 -->
+    <div class="brand-grid" id="brandGrid"></div>
+    <div style="text-align: center; margin-top: 1rem; color: #4a6f82; font-size:0.9rem;">
+        💡 價格與步驟為示例，實際請以官網為準。
+    </div>
+</div>
+
+<!-- 詳細資訊模態 -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-content" id="modalContent">
+        <button class="close-modal" id="closeModalBtn">&times;</button>
+        <div id="modalDetails"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 品牌資料（含聯絡、準確率、隱私處理）----------
+        const brands = [
+            {
+                id: '23mofang',
+                name: '23魔方',
+                nameFull: '23魔方 (23Mofang)',
+                location: '中國內地',
+                emoji: '🧬🔬',
+                tags: ['all', 'clinic'],
+                pricing: '約 HK$700 – HK$1,200 (視方案)',
+                accuracy: '基因分型準確率 >99%',
+                phone: '+86 400-629-0023',
+                email: 'service@23mofang.com',
+                website: 'https://www.23mofang.com',
+                procedure: [
+                    '於官網/App訂購後收到採樣盒（寄至香港地址）',
+                    '自行採集唾液樣本',
+                    '將樣本從香港寄回深圳實驗室（運費約HK$60）',
+                    '實驗室處理約15-20個工作天',
+                    '透過App查看報告（簡體中文）'
+                ],
+                reportLang: '簡體中文（部分項目英文對照）',
+                healthItems: '遺傳疾病風險、藥物反應、祖源分析、性狀（乳糖不耐等）',
+                support: '微信客服、電郵 (中文)',
+                privacy: '數據存於中國境內伺服器，用戶可申請刪除基因數據。',
+                extraNote: '香港用戶需自行安排跨境快遞，部分方案可能需再確認。'
+            },
+            {
+                id: 'circledna',
+                name: 'CircleDNA',
+                nameFull: 'CircleDNA (Circle Health)',
+                location: '香港',
+                emoji: '🧪✨',
+                tags: ['all', 'hk'],
+                pricing: '約 HK$3,000 – HK$5,000 (全套健康測試)',
+                accuracy: '99.99% (根據官方公佈)',
+                phone: '+852 3008 5842',
+                email: 'hello@circledna.com',
+                website: 'https://circledna.com/en-jp',
+                procedure: [
+                    '官網/合作診所購買，工具包直送香港地址',
+                    '唾液樣本收集 (試管)',
+                    '預約快遞上門回收或自行寄回香港實驗室',
+                    '18個工作天內完成分析',
+                    '透過Circle App及網頁檢視報告 (繁體中文/英文)'
+                ],
+                reportLang: '繁體中文、英文',
+                healthItems: '癌症風險、慢性病、藥物基因組、營養基因、運動建議、過敏傾向',
+                support: '香港電話、WhatsApp、電郵',
+                privacy: '樣本在香港處理，符合國際隱私標準，用戶可要求刪除數據。',
+                extraNote: '全程本地處理，無跨境寄送問題。'
+            },
+            {
+                id: '23andme',
+                name: '23andMe',
+                nameFull: '23andMe (國際版)',
+                location: '美國',
+                emoji: '🧬🌍',
+                tags: ['all', 'hk'],
+                pricing: '健康+祖源方案 US$199 (約HK$1,560) 起',
+                accuracy: '基因分型準確率 99.9%',
+                phone: '+1 800 960 2037',
+                email: 'customercare@23andme.com',
+                website: 'https://www.23andme.com/en-int/',
+                procedure: [
+                    '官網訂購，直接寄送唾液收集套件至香港 (運費另計)',
+                    '自行採樣後使用內附回郵包寄回美國實驗室 (免國際運費)',
+                    '約3-5週出報告',
+                    '登入23andMe網站或App查看 (英文為主)'
+                ],
+                reportLang: '英文 (介面及報告)',
+                healthItems: '遺傳健康風險、藥物代謝、攜帶者狀態、性狀、祖源',
+                support: '線上英文客服、電郵',
+                privacy: '資料存於美國，用戶可選擇是否參與研究，數據可刪除。',
+                extraNote: '寄回美國樣本需確保生物安全申報，目前可寄送。'
+            },
+            {
+                id: 'apexhealth',
+                name: 'ApexHealth',
+                nameFull: 'ApexHealth (傲士健康)',
+                location: '香港',
+                emoji: '🏥🧫',
+                tags: ['all', 'hk'],
+                pricing: '約 HK$2,500 – HK$4,800',
+                accuracy: '實驗室準確率 >99.9%',
+                phone: '+852 3622 1788',
+                email: 'info@apexhealthtech.com',
+                website: 'https://apexhealthtech.com/',
+                procedure: [
+                    '網上購買或親臨香港檢測中心',
+                    '可選擇親身到中心由專人採集血液或唾液',
+                    '樣本於香港化驗所處理',
+                    '10-14個工作天電郵報告',
+                    '可預約營養師/醫生解讀報告'
+                ],
+                reportLang: '繁體中文、英文',
+                healthItems: '食物不耐受、營養基因組、慢性病風險、皮膚基因等',
+                support: '電話、WhatsApp、電郵、親身諮詢',
+                privacy: '樣本及數據僅在香港處理，受個人資料私隱條例保護，可要求刪除。',
+                extraNote: '部分測試需空腹或特定條件，報告含臨床建議。'
+            },
+            {
+                id: 'easydna',
+                name: 'EasyDNA',
+                nameFull: 'EasyDNA (香港)',
+                location: '國際 (香港有辦事處)',
+                emoji: '🧬📦',
+                tags: ['all', 'hk'],
+                pricing: '健康測試約 HK$1,200 – HK$2,800',
+                accuracy: '基因檢測準確率 >99.9%',
+                phone: '+852 3695 0433',
+                email: 'hongkong@easydna.hk',
+                website: 'https://easydna.hk/',
+                procedure: [
+                    '透過EasyDNA香港網站訂購，工具包寄出',
+                    '口腔拭子採樣 (簡單擦拭)',
+                    '寄回香港辦事處或直接寄往海外實驗室 (澳洲/歐洲)',
+                    '約2-4週電郵報告',
+                    '報告為英文，可另購翻譯'
+                ],
+                reportLang: '英文 (可加購中文摘要)',
+                healthItems: '疾病傾向、營養需求、運動基因、藥物反應',
+                support: '香港電話、電郵',
+                privacy: '樣本可能送往海外實驗室，符合ISO標準，用戶可申請刪除數據。',
+                extraNote: '部分樣本寄往外國，需留意當地法規。'
+            }
+        ];
+
+        const brandGrid = document.getElementById('brandGrid');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalDetails = document.getElementById('modalDetails');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const filterChips = document.querySelectorAll('.filter-chip');
+
+        // 渲染卡片
+        function renderCards(filter = 'all') {
+            brandGrid.innerHTML = '';
+            const filtered = filter === 'all' ? brands : brands.filter(b => b.tags.includes(filter));
+            if (filtered.length === 0) {
+                brandGrid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:#5e7d92;">沒有符合的品牌</p>';
+                return;
+            }
+            filtered.forEach(brand => {
+                const card = document.createElement('div');
+                card.className = 'brand-card';
+                card.setAttribute('data-id', brand.id);
+                card.innerHTML = `
+                    <div class="brand-emoji">${brand.emoji}</div>
+                    <div class="brand-name">${brand.name}</div>
+                    <div class="brand-location">📍 ${brand.location}</div>
+                    <div class="click-hint">點擊查看詳情</div>
+                `;
+                card.addEventListener('click', () => openModal(brand));
+                brandGrid.appendChild(card);
+            });
+        }
+
+        // 打開模態並填充完整資料（含隱私處理在底部）
+        function openModal(brand) {
+            const html = `
+                <div class="modal-header">
+                    <span>${brand.emoji}</span> ${brand.nameFull}
+                </div>
+
+                <div class="detail-section">
+                    <h3>📞 聯絡方式</h3>
+                    <p>
+                        📱 電話：<strong>${brand.phone}</strong><br>
+                        ✉️ 電郵：<a href="mailto:${brand.email}" class="contact-link">${brand.email}</a><br>
+                        🌐 官網：<a href="${brand.website}" target="_blank" class="contact-link">${brand.website}</a>
+                    </p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>💰 參考價格</h3>
+                    <p><span class="price-tag">${brand.pricing}</span></p>
+                    ${brand.extraNote ? `<p style="font-size:0.85rem; color:#4f6b7a;">📌 ${brand.extraNote}</p>` : ''}
+                </div>
+
+                <div class="detail-section">
+                    <h3>🎯 檢測準確率</h3>
+                    <p>${brand.accuracy}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>📋 檢測流程 (香港用戶)</h3>
+                    <ul class="step-list">
+                        ${brand.procedure.map(step => `<li>${step}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="detail-section">
+                    <h3>🗣️ 報告語言</h3>
+                    <p>${brand.reportLang}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>❤️ 健康相關項目</h3>
+                    <p>${brand.healthItems}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>📞 支援</h3>
+                    <p>${brand.support}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h3>🔒 隱私處理</h3>
+                    <p>${brand.privacy}</p>
+                </div>
+
+                <hr>
+                <p style="font-size:0.8rem; color:#6f8a99; text-align:right;">資料更新日：示例版本</p>
+            `;
+            modalDetails.innerHTML = html;
+            modalOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // 事件監聽
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // 篩選晶片互動
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                filterChips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                const filter = this.dataset.filter;
+                renderCards(filter);
+            });
+        });
+
+        // 初始渲染
+        renderCards('all');
+    })();
+</script>
+</body>
+</html>
